@@ -7,6 +7,12 @@ setup-and-guess game, and the **Mission Control** dashboard. Imported from three
 repositories as one squashed commit; the root commit message records why the original histories
 are not preserved.
 
+<img alt="The Endeavour Racing team website" src="docs/media/endeavour-website.webp" width="100%">
+
+<img alt="Mission Control: project health, activity log and deadlines" src="docs/media/endeavour-mission.webp" width="49.6%"> <img alt="Precision Lap: the lap-time game" src="docs/media/endeavour-lap.webp" width="49.6%">
+
+<sub>The website, Mission Control and Precision Lap, as deployed.</sub>
+
 ## Sub-projects
 - `website/`         - team marketing site (from EndeavourRacingWebsite)
 - `precision-lap/`   - lap-time guessing game (from EndeavourPrecisionLap)
