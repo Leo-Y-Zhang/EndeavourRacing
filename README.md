@@ -78,7 +78,7 @@ python -m playwright install chromium
 python tools/smoke_pages.py
 ```
 
-Thirty-nine checks, about half a minute. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
+Thirty-nine checks, about twenty seconds. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
 an installed browser instead of downloading one. CI runs both scripts on every push.
 
 ## Licence
