@@ -115,6 +115,24 @@ def website(browser, base: str) -> None:
             expect(p.locator(f"#{fid}")).to_have_class(re.compile(r"\berror\b"))
         expect(p.locator("#cf-success")).to_be_hidden()
     step("website: an empty contact form is refused, field by field", empty_form_is_refused)
+
+    def valid_message_reaches_email():
+        # The site has no backend, so the only honest delivery is the visitor's own email app,
+        # addressed to the team with their message filled in. A form that thanks the visitor
+        # for a message that went nowhere loses it silently. The link is checked, never
+        # followed: following a mailto: link would start the computer's own mail program.
+        p.locator("#cf-name").fill("Test Visitor")
+        p.locator("#cf-email").fill("visitor@example.com")
+        p.locator("#cf-subject").fill("Sponsorship")
+        p.locator("#cf-message").fill("We would like to talk about sponsoring the car.")
+        p.locator("#cf-submit").click()
+        expect(p.locator("#cf-success")).to_be_visible()
+        expect(p.locator("#cf-mailto")).to_have_attribute("href", re.compile(
+            r"^mailto:endeavourracing@gmail\.com\?subject=Sponsorship&body=We%20would%20like%20to%20talk"
+            r".*Test%20Visitor.*visitor%40example\.com"))
+        expect(p.locator("#cf-success")).not_to_contain_text("Message Sent")
+        assert p.url.startswith(base), f"the form navigated away to {p.url}"
+    step("website: a valid message is handed to the visitor's email app, not dropped", valid_message_reaches_email)
     w.finish("website")
 
     print("website (phone width)")
