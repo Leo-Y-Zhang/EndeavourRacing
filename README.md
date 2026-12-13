@@ -51,7 +51,7 @@ references resolve.
 python tools/check_pages.py
 ```
 
-Sixteen checks, about a second, and it is the whole test suite. It needs Python 3.9 or newer
+Sixteen checks, about a second. It needs Python 3.9 or newer
 (standard library only, no `pip install`) and Node on `PATH` -- Node is what parses the inline
 scripts, and the run fails rather than skips when it is missing. CI pins Python 3.13 and Node 22.
 
@@ -64,6 +64,22 @@ python tools/check_pages.py --links    # also request every outbound URL in the 
 
 `--links` runs weekly on a schedule instead of on push, because somebody else's server being down
 is not a defect in this repository.
+
+`check_pages.py` proves each page parses; `tools/smoke_pages.py` proves each one works. It serves
+the repository the way GitHub Pages does and drives every app in a headless browser: the pages
+load with no console error, the Precision Lap game runs from driver registration to a scored lap
+and the leaderboard, Mission Control's tabs and edit mode work, and the website's navigation,
+phone menu and contact-form checks work. It also fails if any page asks another origin for
+anything, which holds the pages to the promise above.
+
+```bash
+python -m pip install -r tools/requirements-smoke.txt
+python -m playwright install chromium
+python tools/smoke_pages.py
+```
+
+Thirty-nine checks, about half a minute. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
+an installed browser instead of downloading one. CI runs both scripts on every push.
 
 ## Licence
 

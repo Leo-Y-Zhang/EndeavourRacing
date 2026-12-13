@@ -1,0 +1,2 @@
+# Browser smoke tests only (tools/smoke_pages.py); the pages themselves need nothing.
+playwright==1.65.3
