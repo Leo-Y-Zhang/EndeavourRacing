@@ -30,6 +30,24 @@ jobs:
           node-version: 22
       - run: python tools/check_pages.py
 
+  # check_pages.py proves each page parses; this proves each one works. It serves
+  # the repository the way GitHub Pages does and drives every app in a headless
+  # browser: the pages load without a console error, the Precision Lap game runs
+  # from registration to a scored lap and the leaderboard, Mission Control's tabs
+  # and edit mode work, the website's navigation, phone menu and form checks work,
+  # and no page asks another origin for anything.
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -r tools/requirements-smoke.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tools/smoke_pages.py
+
   # The gitleaks binary directly rather than gitleaks-action, and the whole
   # history rather than a diff. The action scans only the range
   # <before>^..<after> that a push touched, so a secret committed earlier and
