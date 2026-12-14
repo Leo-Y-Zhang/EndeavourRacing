@@ -392,6 +392,7 @@
     .form-success .success-icon { font-size: 2.5rem; color: var(--green-l); margin-bottom: .8rem; }
     .form-success h4 { font-family: var(--display); font-size: 1.8rem; color: var(--green-l); margin-bottom: .4rem; }
     .form-success p { font-size: .86rem; color: rgba(244,244,240,.5); }
+    .form-success .form-again { display: inline-block; width: auto; margin-top: 1.4rem; padding: .88rem 1.6rem; text-decoration: none; }
     /* ── SPONSOR META ── */
     .sponsor-meta { display: flex; align-items: baseline; gap: .6rem; margin-top: 1.2rem; padding-top: 1.2rem; border-top: 1px solid rgba(32,131,97,.15); }
     .sponsor-meta-num { font-family: var(--display); font-size: 2.4rem; color: var(--green-l); line-height: 1; }
@@ -1158,8 +1159,9 @@
         </form>
         <div class="form-success" id="cf-success">
           <div class="success-icon">✓</div>
-          <h4>Message Sent!</h4>
-          <p>Thanks for reaching out. We'll be in touch soon.</p>
+          <h4>One Step Left</h4>
+          <p>Your message is ready to go from your own email app, addressed to endeavourracing@gmail.com. Open it there and press send to reach us.</p>
+          <a class="form-submit form-again" id="cf-mailto" href="mailto:endeavourracing@gmail.com">Open In Email App</a>
         </div>
       </div>
     </div>
@@ -1249,14 +1251,17 @@
         if (!ok) valid = false;
       });
       if (!valid) return;
-      var btn = $('cf-submit');
-      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
-      /* Simulate send — replace with real endpoint or Formspree action as needed */
-      setTimeout(function() {
-        contactForm.style.display = 'none';
-        var successEl = $('cf-success');
-        if (successEl) successEl.style.display = 'block';
-      }, 800);
+      /* The site has no server, so the message goes out through the visitor's own email app:
+         the link below opens it addressed to the team and already filled in. Nothing is sent
+         from this page, and nothing opens until the visitor chooses to. */
+      var body = $('cf-message').value.trim() + '\n\n' + $('cf-name').value.trim() + '\n' + $('cf-email').value.trim();
+      var href = 'mailto:endeavourracing@gmail.com?subject=' + encodeURIComponent($('cf-subject').value.trim()) +
+                 '&body=' + encodeURIComponent(body);
+      var link = $('cf-mailto');
+      if (link) link.href = href;
+      contactForm.style.display = 'none';
+      var successEl = $('cf-success');
+      if (successEl) successEl.style.display = 'block';
     });
     /* Clear error state on input */
     contactForm.querySelectorAll('input, textarea').forEach(function(el) {
