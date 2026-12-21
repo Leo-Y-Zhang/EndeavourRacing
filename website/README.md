@@ -33,11 +33,11 @@ Or double-click `index.html` in your file explorer.
 - **Story** — the reasoning behind the Endeavour name
 - **Team** — the six roles on the team and what each one covers
 - **Sponsors** — partner logos and a sponsorship enquiry form
-- **Contact** — front-end contact form (demo) plus a direct mailto link
+- **Contact** — contact form that hands the message to the visitor's email app, plus a direct mailto link
 
 ## Tech
 
-Single-file HTML/CSS/JavaScript — no frameworks, no build tools, no dependencies. Fonts loaded from Google Fonts. The contact form is a front-end demo and does not send messages on its own; the working contact route is the direct mailto link (endeavourracing@gmail.com). Wiring a live email endpoint would require the team's own email-service account and keys.
+Single-file HTML/CSS/JavaScript — no frameworks, no build tools, no dependencies. Fonts load from the `fonts/` folder beside the page. The contact form opens the visitor's own email app with the message addressed (endeavourracing@gmail.com) and filled in; the page itself sends nothing. Sending from the page would need the team's own email-service account and keys.
 
 ## Project context
 

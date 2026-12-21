@@ -1258,6 +1258,14 @@ function buildStars() {
 /* ════════════════════════════════
    DRIVER
 ════════════════════════════════ */
+/* The pickers are styled <div>s: this is what lets a keyboard reach and use them. */
+function asButton(el) {
+  el.tabIndex = 0;
+  el.setAttribute('role', 'button');
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+  });
+}
 function buildTeams() {
   const g = document.getElementById('teamsGrid');
   TEAMS.forEach(t => {
@@ -1265,6 +1273,7 @@ function buildTeams() {
     el.className = 'team-btn'; el.id = 'tb-'+t.id;
     el.innerHTML = `<div class="team-dot" style="background:${t.color}"></div>${t.name}`;
     el.onclick = () => pickTeam(t.id);
+    asButton(el);
     g.appendChild(el);
   });
   pickTeam('rb');
@@ -1356,6 +1365,7 @@ function buildTyrePicker() {
       <div class="tyre-label">${t.label}</div>
       <div class="tyre-desc">${t.desc}</div>`;
     el.onclick = () => pickTyre(t.id);
+    asButton(el);
     p.appendChild(el);
   });
 }
@@ -1388,6 +1398,7 @@ function buildFuelPicker() {
       <div class="fuel-tag">${f.label}</div>
       <div class="fuel-effect">${f.effect}</div>`;
     el.onclick = () => pickFuel(f.id);
+    asButton(el);
     p.appendChild(el);
   });
 }
@@ -1735,6 +1746,7 @@ function boot(){ initAudio(); go('driver'); }
 
 buildStars();
 buildTeams();
+['ersCard','drsCard'].forEach(id => asButton(document.getElementById(id)));
 </script>
 </body>
 </html>

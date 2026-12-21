@@ -222,6 +222,30 @@ def precision_lap(browser, base: str) -> None:
         screen("driver")
         expect(p.locator("#initLive")).to_have_text("?")
     step("precision-lap: Next Player returns to a clean registration", next_player)
+
+    def by_keyboard():
+        """The pickers are styled <div>s. A press reaches one only if it can take focus."""
+        chosen = re.compile(r"\bsel\b")
+        p.locator("#initInput").fill("KEY")
+        team = p.locator("#teamsGrid .team-btn").last
+        team.press("Enter")
+        expect(team).to_have_class(chosen)
+        p.get_by_role("button", name="CONFIRM DRIVER").press("Enter")
+        p.get_by_role("button", name="BEGIN STRATEGY").press("Enter")
+        p.locator("#ti-H").press("Enter")
+        expect(p.locator("#ti-H")).to_have_class(chosen)
+        p.get_by_role("button", name="CONFIRM COMPOUND").press("Enter")
+        p.locator("#fi-H").press("Space")
+        expect(p.locator("#fi-H")).to_have_class(chosen)
+        p.get_by_role("button", name="CONFIRM FUEL").press("Enter")
+        for card, state, confirm in (("#ersCard", "#ersState", "CONFIRM ERS"),
+                                     ("#drsCard", "#drsState", "CONFIRM DRS")):
+            before = p.locator(state).inner_text()
+            p.locator(card).press("Space")
+            expect(p.locator(state)).not_to_have_text(before)
+            p.get_by_role("button", name=confirm).press("Enter")
+        screen("s-predict")
+    step("precision-lap: every choice can be made from the keyboard", by_keyboard)
     w.finish("precision-lap")
 
 
