@@ -16,7 +16,7 @@ It is a game, not a model of a car. The simulated lap starts from the track's id
 
 ## Running
 
-No build step. Single self-contained HTML file. The only external reference is one optional Google Fonts CDN link for the display typefaces; if it is blocked or offline, the app still works and falls back to system fonts.
+No build step. Single self-contained HTML file. The display typefaces load from the `fonts/` folder beside it; without that folder the app still works and falls back to system fonts. Nothing is requested from another origin.
 
 ```bash
 # macOS: open in the default browser

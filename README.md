@@ -2,10 +2,11 @@
 
 **Live:** [Team website](https://leo-y-zhang.github.io/EndeavourRacing/website/) · [Precision Lap game](https://leo-y-zhang.github.io/EndeavourRacing/precision-lap/) · [Mission Control dashboard](https://leo-y-zhang.github.io/EndeavourRacing/mission-control/)
 
-Combined home for the Endeavour Racing team: the marketing **website**, the **Precision Lap**
-setup-and-guess game, and the **Mission Control** dashboard. Imported from three separate
-repositories as one squashed commit; the root commit message records why the original histories
-are not preserved.
+Three web apps made for Endeavour Racing, a team of six in STEM Racing (formerly F1 in Schools).
+In 2026 the team won its regional final with Best Engineered Car, then Best Portfolios at the UK
+National Finals (Development Class). The apps are the team's **website**, **Precision Lap**, a game
+in which you set up a car and guess its lap time, and **Mission Control**, a dashboard for the
+project's tasks, risks and budget.
 
 <img alt="The Endeavour Racing team website" src="docs/media/endeavour-website.webp" width="100%">
 
@@ -17,6 +18,9 @@ are not preserved.
 - `website/`         - team marketing site (from EndeavourRacingWebsite)
 - `precision-lap/`   - lap-time guessing game (from EndeavourPrecisionLap)
 - `mission-control/` - project / task / risk / budget dashboard (from EndeavourMissionControl)
+
+The three were imported from separate repositories as one squashed commit; the root commit message
+records why the original histories are not preserved.
 
 ## Running any of them
 
@@ -79,7 +83,7 @@ python -m playwright install chromium
 python tools/smoke_pages.py
 ```
 
-Forty checks, about twenty seconds. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
+Forty-one checks, about twenty seconds. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
 an installed browser instead of downloading one. CI runs both scripts on every push.
 
 ## Licence
