@@ -1,6 +1,6 @@
 # Endeavour Racing — Team Website
 
-Official website for Endeavour Racing, a six-student school team competing in the **STEM Racing Nationals 2026** (Development Class).
+Official website for Endeavour Racing, a team of six that competed in the **STEM Racing Nationals 2026** (Development Class).
 
 ## Competition Results
 
