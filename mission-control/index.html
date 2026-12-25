@@ -208,6 +208,10 @@
   /* edit mode indicator */
   .edit-banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:300;background:rgba(46,203,138,0.18);border-top:1px solid var(--border);padding:10px 24px;font-size:12px;color:var(--teal);font-weight:600;text-align:center}
   body.edit-mode .edit-banner{display:block}
+  .notices{position:fixed;bottom:0;left:0;right:0;z-index:300}
+  body.edit-mode .notices{display:none}
+  .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;background:var(--bg3);border-top:1px solid var(--yellow);padding:10px 24px;font-size:13px}
+  .notice[hidden]{display:none}
 
   /* modal */
   .modal-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center}
@@ -628,6 +632,19 @@
 <!-- ── EDIT MODE BANNER ── -->
 <div class="edit-banner">✏️ EDIT MODE ACTIVE — Click any text field to edit. Click "Save Changes" or toggle Edit Mode off when done.</div>
 
+<!-- ── NOTICES ── -->
+<div class="notices">
+  <div class="notice" id="notSaved" role="alert" hidden>
+    <span>Not saved: this browser did not keep your changes. They are lost when you close or reload this page.</span>
+    <button type="button" class="btn btn-grey" onclick="this.parentNode.hidden=true">Close</button>
+  </div>
+  <div class="notice" id="newer" role="status" hidden>
+    <span>You are looking at the copy you saved in this browser. A newer version of this board has been published since.</span>
+    <button type="button" class="btn btn-teal" onclick="takePublished()">Show the new version and drop my changes</button>
+    <button type="button" class="btn btn-grey" onclick="keepCopy()">Keep my copy</button>
+  </div>
+</div>
+
 <!-- ── ADD TASK MODAL ── -->
 <div class="modal-backdrop" id="taskModal">
   <div class="modal">
@@ -725,8 +742,9 @@
     if(editMode){
       t.textContent='💾 Save Changes';
     }else{
-      saveState();
-      t.textContent='✓ Saved';
+      const kept=saveState();
+      document.getElementById('notSaved').hidden=kept;
+      t.textContent=kept?'✓ Saved':'✗ Not saved';
       setTimeout(function(){if(!editMode)t.textContent='✏️ Edit Mode';},1400);
     }
   }
@@ -827,12 +845,39 @@
   // or parse error falls back to that default — never a blank or broken view.
   const EMC_KEY='emc-dashboard-v1';
   const EMC_PANELS=['panel-overview','panel-tasks','panel-risks','panel-budget','panel-schedule','panel-kpis'];
+  function readPanels(){
+    const data={};
+    EMC_PANELS.forEach(function(id){var el=document.getElementById(id);if(el)data[id]=el.innerHTML;});
+    return data;
+  }
+  // A mark of the board as published, taken before a saved copy is put over it.
+  // It is kept with the copy, so a board published later is noticed.
+  const PUBLISHED=(function(text){
+    let h=5381;
+    for(let i=0;i<text.length;i++)h=(h*33^text.charCodeAt(i))>>>0;
+    return h;
+  })(JSON.stringify(readPanels()));
+  let copyOf=PUBLISHED;
+  // True only when the browser kept it: storage can be blocked, full or silent.
   function saveState(){
     try{
-      const data={};
-      EMC_PANELS.forEach(function(id){var el=document.getElementById(id);if(el)data[id]=el.innerHTML;});
-      localStorage.setItem(EMC_KEY,JSON.stringify({v:1,panels:data}));
-    }catch(e){/* storage unavailable/full: keep in-memory edits, no persistence */}
+      const text=JSON.stringify({v:1,copyOf:copyOf,panels:readPanels()});
+      localStorage.setItem(EMC_KEY,text);
+      return localStorage.getItem(EMC_KEY)===text;
+    }catch(e){return false;}
+  }
+  function takePublished(){
+    localStorage.removeItem(EMC_KEY);
+    location.reload();
+  }
+  function keepCopy(){
+    copyOf=PUBLISHED;
+    document.getElementById('newer').hidden=true;
+    try{
+      const saved=JSON.parse(localStorage.getItem(EMC_KEY));
+      saved.copyOf=PUBLISHED;
+      localStorage.setItem(EMC_KEY,JSON.stringify(saved));
+    }catch(e){/* not kept: the page asks again next time */}
   }
   function restoreState(){
     try{
@@ -844,6 +889,8 @@
         var el=document.getElementById(id);
         if(el&&typeof saved.panels[id]==='string')el.innerHTML=saved.panels[id];
       });
+      copyOf=saved.copyOf;
+      document.getElementById('newer').hidden=copyOf===PUBLISHED;
     }catch(e){try{localStorage.removeItem(EMC_KEY);}catch(_){}}
   }
 
