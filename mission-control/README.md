@@ -28,3 +28,6 @@ Or double-click `index.html` (or `start.bat` on Windows) in File Explorer.
 ## Edit Mode
 
 Click the **Edit** toggle in the top bar to make all fields inline-editable directly in the browser.
+
+**Save Changes** keeps a copy in that browser only, and the page says so when the browser did not keep it. When a newer
+board is published, the page offers it and leaves the saved copy alone until you choose.

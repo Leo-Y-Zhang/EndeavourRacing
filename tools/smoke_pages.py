@@ -246,6 +246,25 @@ def precision_lap(browser, base: str) -> None:
             p.get_by_role("button", name=confirm).press("Enter")
         screen("s-predict")
     step("precision-lap: every choice can be made from the keyboard", by_keyboard)
+
+    def fixed_lap():
+        """Monaco in light rain, no luck and no event. 73.2 + 5 for the rain, + 2.4 - 5 - 5 for the
+        intermediates, - 0.5 for low fuel, - 0.9 for ERS, - 0.42 for one DRS zone = 68.780 s."""
+        points = {"68.78": 1000, "69.1": 1000, "68.3": 940, "69.9": 940, "70.0": 860, "71.3": 740,
+                  "73.3": 580, "75.8": 400, "79.8": 220, "86.8": 60}
+        for guess, pts in points.items():
+            p.evaluate("""guess => {
+                const random = Math.random;
+                Math.random = () => 0.5;
+                S.track = TRACKS.find(t => t.id === 'monaco');
+                S.weather = WEATHERS.find(w => w.id === 'light');
+                Object.assign(S, {finalLap: S.track.ideal + S.weather.mod, tyre: 'I', fuel: 'L', ers: true, drs: true, guess});
+                computeResult();
+                Math.random = random;
+            }""", float(guess))
+            expect(p.locator("#rActual")).to_have_text("68.780s")
+            expect(p.locator("#rPts")).to_have_text(f"{pts} / 1000 PTS")
+    step("precision-lap: a fixed lap takes the time and gives the points of the rules", fixed_lap)
     w.finish("precision-lap")
 
 
@@ -285,6 +304,73 @@ def mission_control(browser, base: str) -> None:
         p.locator("#editToggle").click()
         expect(p.locator("#addTaskBtn")).to_be_hidden()
     step("mission-control: Edit Mode turns editing on and off", edit_mode)
+
+    toggle, title = p.locator("#editToggle"), p.locator("#panel-tasks .task-title").first
+    not_saved, newer = p.locator("#notSaved"), p.locator("#newer")
+
+    def rename(text):
+        p.get_by_role("button", name="Task Board", exact=True).click()
+        toggle.click()
+        title.fill(text)
+        toggle.click()
+
+    def save_and_reload():
+        rename("A title of my own")
+        expect(toggle).to_have_text("✓ Saved")
+        p.reload()
+        expect(title).to_have_text("A title of my own")
+        expect(not_saved).to_be_hidden()
+        expect(newer).to_be_hidden()
+    step("mission-control: a saved change is still there after a reload", save_and_reload)
+
+    def refused():
+        for broken in ("() => { throw new Error('full'); }", "() => {}"):
+            p.evaluate(f"window.keep = Storage.prototype.setItem; Storage.prototype.setItem = {broken}; 0")
+            rename("A title that is lost")
+            assert "✓" not in toggle.inner_text(), "the button says Saved"
+            expect(not_saved).to_be_visible()
+            p.evaluate("Storage.prototype.setItem = window.keep; 0")
+            rename("A title that is kept")
+            expect(toggle).to_have_text("✓ Saved")
+            expect(not_saved).to_be_hidden()
+    step("mission-control: a change the browser did not keep is not called saved", refused)
+
+    def published_again():
+        source = (ROOT / "mission-control" / "index.html").read_text(encoding="utf-8")
+        old = "Task Completion Rate"
+        assert old in source
+
+        def publish(text):
+            p.unroute_all()
+            p.route("**/mission-control/", lambda r: r.fulfill(
+                body=source.replace(old, text), content_type="text/html; charset=utf-8"))
+            p.reload()
+
+        label = p.locator("#panel-overview .kpi-label").first
+        publish("Second version")
+        expect(newer).to_be_visible()
+        expect(label).to_have_text(old)                    # the copy, not overwritten
+        expect(title).to_have_text("A title that is kept")
+        rename("Changed again")
+        p.reload()
+        expect(newer).to_be_visible()                      # saving the old copy does not hide the news
+        p.get_by_role("button", name="Keep my copy").click()
+        expect(newer).to_be_hidden()
+        p.reload()
+        expect(newer).to_be_hidden()
+        expect(title).to_have_text("Changed again")
+        publish("Third version")
+        expect(newer).to_be_visible()
+        p.get_by_role("button", name="Show the new version").click()
+        expect(label).to_have_text("Third version")
+        expect(newer).to_be_hidden()
+        expect(title).not_to_have_text("Changed again")
+        p.evaluate("""localStorage.setItem('emc-dashboard-v1',
+            JSON.stringify({v: 1, panels: {'panel-kpis': 'saved before copies were marked'}}))""")
+        p.reload()
+        expect(newer).to_be_visible()
+        p.unroute_all()
+    step("mission-control: a newer published board is offered, and never put over the saved copy", published_again)
     w.finish("mission-control")
 
 

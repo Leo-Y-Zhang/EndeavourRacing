@@ -72,7 +72,8 @@ is not a defect in this repository.
 `check_pages.py` proves each page parses; `tools/smoke_pages.py` proves each one works. It serves
 the repository the way GitHub Pages does and drives every app in a headless browser: the pages
 load with no console error, the Precision Lap game runs from driver registration to a scored lap
-and the leaderboard, Mission Control's tabs and edit mode work, and the website's navigation,
+and the leaderboard and a fixed lap gives fixed points, Mission Control's tabs, edit mode and saving
+work, and the website's navigation,
 phone menu and contact form work (a valid message is handed to the visitor's email app,
 addressed and filled in; the link is checked, never followed). It also fails if any page asks another origin for
 anything, which holds the pages to the promise above.
@@ -83,7 +84,7 @@ python -m playwright install chromium
 python tools/smoke_pages.py
 ```
 
-Forty-one checks, about twenty seconds. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
+Forty-five checks, about twenty seconds. Set `SMOKE_BROWSER_CHANNEL=msedge` (or `chrome`) to use
 an installed browser instead of downloading one. CI runs both scripts on every push.
 
 ## Licence
