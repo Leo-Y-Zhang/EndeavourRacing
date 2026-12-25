@@ -14,6 +14,8 @@ One page for the next person who changes this code, and for anyone asked to expl
 ## Design principles
 - One hand-written `index.html` for each app, with its style and program inside. Fonts lie beside it, so a page asks
   nobody else for anything, `website/fonts/fonts.css`.
+- The start page is the README in a layout of our own, because GitHub's layout loads a script from another company,
+  `_layouts/default.html`.
 - Nothing is compiled, so a check reads every script the way a browser does, `tools/check_pages.py`.
 - What a visitor does is tried in a real browser, by the words on the buttons, `tools/smoke_pages.py`.
 - A link that opens another program is checked and never followed in a test, `tools/smoke_pages.py`.
