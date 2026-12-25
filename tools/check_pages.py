@@ -373,6 +373,16 @@ def main() -> int:
         else:
             print(f"         external origins: {', '.join(origins) if origins else 'none'}")
 
+    # The start page is README.md, which GitHub Pages puts into a layout. Its own
+    # layout loads a script from cdnjs.cloudflare.com, so this repository has one.
+    print("\nStart page\n")
+    layout = ROOT / "_layouts" / "default.html"
+    text = layout.read_text(encoding="utf-8") if layout.exists() else ""
+    foreign = re.findall(r"""(?:src|href|url)\s*[=(]\s*["']?((?:https?:)?//[^"')\s>]+)""", text)
+    check("start page: a layout of its own that loads nothing from elsewhere",
+          "{{ content }}" in text and "<script" not in text and not foreign,
+          ", ".join(foreign) if text else "no _layouts/default.html")
+
     print("\nExternal origins each page depends on at load time:")
     print(json.dumps(summary, indent=2))
 
