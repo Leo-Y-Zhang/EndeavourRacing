@@ -88,6 +88,6 @@ an installed browser instead of downloading one. CI runs both scripts on every p
 
 ## Licence
 
-The root `LICENSE` is the complete licence for everything in this repository: source-available,
-no reuse rights granted. Read it, run it, check it. The sponsor and partner logos embedded in
-`website/index.html` remain the property of their owners and are not covered by it.
+The root `LICENSE` is the licence for this repository: source-available, no reuse rights granted.
+Read it, run it, check it. It does not cover the typefaces (SIL Open Font License, texts beside
+them) or the sponsor and partner logos in `website/index.html`, which belong to their owners.
