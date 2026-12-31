@@ -802,7 +802,8 @@
     const id=document.getElementById('rId').value.trim();
     const desc=document.getElementById('rDesc').value.trim();
     if(!id||!desc)return;
-    const level=parseFloat(document.getElementById('rLevel').value)||1.0;
+    const typed=parseFloat(document.getElementById('rLevel').value);
+    const level=isNaN(typed)?1:typed;  // zero is a level
     const pri=document.getElementById('rPri').value;
     const trigger=document.getElementById('rTrigger').value.trim();
     const control=document.getElementById('rControl').value.trim();
