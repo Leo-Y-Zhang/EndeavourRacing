@@ -363,7 +363,8 @@ def mission_control(browser, base: str) -> None:
         p.get_by_role("button", name="Risk Register", exact=True).click()
         toggle.click()
         for level, pill, todo in (("3.1", "3.1 HIGH", "ESCALATE"), ("1.3", "1.3 MED", "MITIGATE"),
-                                  ("1.2", "1.2 LOW", "MONITOR"), ("0", "0 LOW", "MONITOR")):
+                                  ("1.2", "1.2 LOW", "MONITOR"), ("0", "0 LOW", "MONITOR"),
+                                  ("3.0", "3 MED", "MITIGATE"), ("", "1 LOW", "MONITOR")):
             p.locator("#addRiskBtn").click()
             p.locator("#rId").fill("R-TEST")
             p.locator("#rDesc").fill("A risk of level " + level)
