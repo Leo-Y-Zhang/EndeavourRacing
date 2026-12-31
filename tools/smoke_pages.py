@@ -147,6 +147,14 @@ def website(browser, base: str) -> None:
         q.keyboard.press("Escape")
         expect(q.locator("#mobile-menu")).not_to_have_class(re.compile(r"\bopen\b"))
     step("website: the phone menu opens and Escape closes it", menu_opens_and_closes)
+
+    def sponsors_fit():
+        # The page hides what sticks out sideways, so a cut card is only seen by measuring it.
+        q.set_viewport_size({"width": 320, "height": 700})
+        cut = q.evaluate("""() => [...document.querySelectorAll('.sponsor-card, .sponsor-card *')]
+            .filter(e => e.getBoundingClientRect().right > innerWidth).length""")
+        assert cut == 0, f"{cut} parts of the sponsor cards are cut off at 320 pixels"
+    step("website: no sponsor is cut off on a phone 320 pixels wide", sponsors_fit)
     m.finish("website (phone width)")
 
 
@@ -334,6 +342,39 @@ def mission_control(browser, base: str) -> None:
             expect(toggle).to_have_text("✓ Saved")
             expect(not_saved).to_be_hidden()
     step("mission-control: a change the browser did not keep is not called saved", refused)
+
+    def add_a_task():
+        def count():
+            return int(p.locator("#cnt-review").inner_text())
+        before = count()
+        toggle.click()
+        p.locator("#addTaskBtn").click()
+        p.locator("#tTitle").fill("Measure <b>drag</b> & lift")
+        p.locator("#tCol").select_option("review")
+        p.get_by_role("button", name="Add Task", exact=True).click()
+        toggle.click()
+        assert count() == before + 1, f"the Review column still says {count()}"
+        p.reload()
+        expect(p.locator("#col-review .task-title").last).to_have_text("Measure <b>drag</b> & lift")
+        assert count() == before + 1, "the count is wrong after a reload"
+    step("mission-control: a new task is counted, shown as typed and kept", add_a_task)
+
+    def add_risks():
+        p.get_by_role("button", name="Risk Register", exact=True).click()
+        toggle.click()
+        for level, pill, todo in (("3.1", "3.1 HIGH", "ESCALATE"), ("1.3", "1.3 MED", "MITIGATE"),
+                                  ("1.2", "1.2 LOW", "MONITOR"), ("0", "0 LOW", "MONITOR")):
+            p.locator("#addRiskBtn").click()
+            p.locator("#rId").fill("R-TEST")
+            p.locator("#rDesc").fill("A risk of level " + level)
+            p.locator("#rLevel").fill(level)
+            p.get_by_role("button", name="Add Risk", exact=True).click()
+            row = p.locator("#riskTable tr").last
+            expect(row.locator(".rpill")).to_have_text(pill)
+            expect(row).to_contain_text(todo)
+        toggle.click()
+        p.get_by_role("button", name="Task Board", exact=True).click()
+    step("mission-control: a new risk is rated by its level", add_risks)
 
     def published_again():
         source = (ROOT / "mission-control" / "index.html").read_text(encoding="utf-8")
